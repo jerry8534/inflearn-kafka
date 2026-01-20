@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: kafka
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:9299/kafka
+    username: kafka
+    password: asd098
