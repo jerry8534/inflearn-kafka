@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import study.kafka.avro.AvroOrderEventProducer
 import study.kafka.basic.OrderEventPublisher
+import study.kafka.cdc.OrderCdcService
 import study.kafka.model.CreateOrderRequest
 import study.kafka.model.OrderEvent
 import java.math.BigDecimal
@@ -18,7 +19,8 @@ import java.util.UUID
 @RequestMapping("/api/lecture")
 class LectureController (
     private val orderEventPublisher: OrderEventPublisher,
-    private val avroEventPublisher: AvroOrderEventProducer
+    private val avroEventPublisher: AvroOrderEventProducer,
+    private val cdcService: OrderCdcService
 ) {
 
     @PostMapping
@@ -56,5 +58,19 @@ class LectureController (
             "orderId" to orderId,
             "message" to "Avro order event published successfully"
         )
+    }
+
+    @PostMapping("/cdc/create")
+    fun createOrderForCdc(@RequestBody request: CreateOrderRequest): ResponseEntity<String> {
+        val orderId = UUID.randomUUID().toString()
+
+        val savedOrder = cdcService.createOrder(
+            orderId = orderId,
+            customerId = request.customerId,
+            quantity = request.quantity,
+            price = request.price
+        )
+
+        return ResponseEntity.ok("Order created in DB (CDC will trigger): ${savedOrder.orderId}")
     }
 }
